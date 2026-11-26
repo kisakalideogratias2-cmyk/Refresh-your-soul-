@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="config.js"></script>
+<script src="rys-auth.js"></script>
+<script src="supabase-sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a14">
+<meta name="robots" content="noindex,nofollow">
+<title>Refresh Your Soul — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a14;--panel:#171326;--panel2:#1f1a33;--line:#2e2748;--ink:#fff4df;--muted:#a79fbd;--gold:#f5b942;--pink:#ff5fa2;--red:#e63950;--violet:#7b4dff;--green:#2ecf9a;--head:"Sora",sans-serif;--body:"DM Sans",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 var(--body);background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:var(--gold);text-decoration:none}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.03em;line-height:1.2}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:11px;padding:9px 16px;min-height:40px;background:linear-gradient(120deg,#7b4dff,#d6409f 60%,#e63950);color:#fff;font-weight:800;font-size:13px}
+.btn.s{min-height:32px;padding:5px 11px;font-size:12px}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.red{background:var(--red)}
+.btn.green{background:#168a68}
+.btn.gold{background:var(--gold);color:#1a1200}
+input,select,textarea{width:100%;min-height:44px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:#100c1d;color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gbox{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
+.gbox h1{font-size:26px;margin-bottom:6px}
+.gbox p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.form{display:grid;gap:12px}
+.warn{padding:12px 14px;border-radius:12px;background:#3b2c12;color:#ffc77a;font-size:12px;margin-top:12px}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,4vw,40px);background:rgba(13,10,20,.96);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.brand{font:800 16px var(--head);margin-right:auto;display:flex;gap:10px;align-items:center}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--violet),var(--pink));display:grid;place-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px clamp(14px,4vw,40px);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex-shrink:0;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:11px;padding:8px 14px;font-weight:800;font-size:13px}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#1a1200}
+.tab b{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center}
+main{padding:clamp(16px,4vw,40px);max-width:1280px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.head h2{font-size:clamp(22px,3.4vw,30px)}
+.head p{color:var(--muted);font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .n{font:800 28px var(--head)}
+.stat .l{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+.stat.hot{border-color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h3{font-size:17px;margin-bottom:10px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;background:#3b2c12;color:#ffc77a}
+.pill.ok{background:#12332f;color:#6fe3d2}.pill.bad{background:#3d1520;color:#ff8da1}.pill.info{background:#232651;color:#cfc9ff}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar{height:10px;border-radius:99px;background:#100c1d;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--pink))}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#fff4df;color:#1a1200;padding:11px 18px;border-radius:12px;font-weight:800;font-size:13px;transition:.2s;z-index:50;max-width:90%}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.thumb{max-width:120px;max-height:90px;border-radius:8px;display:block;border:1px solid var(--line)}
+.sm{font-size:12px;color:var(--muted)}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate"><div class="gbox">
+  <h1 id="gTitle">Admin panel</h1>
+  <p id="gText"></p>
+  <form class="form" id="gForm">
+    <label>Passcode<input id="gPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label id="gConfWrap" hidden>Confirm passcode<input id="gConf" type="password" autocomplete="new-password"></label>
+    <button class="btn" type="submit" id="gBtn">Continue</button>
+  </form>
+  <div class="warn">Prototype protection only: this passcode is checked inside your browser. It keeps casual visitors out but is not real security. Before going live, put this page behind server-side authentication.</div>
+  <p style="margin-top:14px"><a href="index.html">← Back to the website</a></p>
+</div></div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark">♡</span><span>Refresh Your Soul · Admin</span></div>
+    <a class="btn ghost s" href="index.html">View website</a>
+    <button class="btn ghost s" type="button" id="lockBtn">Lock</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Admin sections"></nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s)}
+function ls(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function fmt(d){try{var x=new Date(d);return isNaN(x)?String(d||""):x.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return String(d||"")}}
+var tt;function toast(m){var el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){el.classList.remove("show")},2600)}
+
+/* ---------- passcode gate (prototype-level) ---------- */
+function sha(s){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("rys-admin:"+s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
+  var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return Promise.resolve("w"+h)}
+var saved=null;try{saved=localStorage.getItem("rys_admin_hash")}catch(e){}
+function unlocked(){try{return sessionStorage.getItem("rys_admin_ok")==="1"}catch(e){return false}}
+function isSuper(){return !!(window.RYS_AUTH&&RYS_AUTH.isSuper())}
+function denied(){$("#gate").hidden=false;$("#app").hidden=true;$("#gTitle").textContent="Access denied";$("#gText").textContent="This panel is only for the super admin. Sign in on the main site with the super admin email (confirmed), then reopen this page.";$("#gForm").hidden=true}
+function setup(){
+  if(!isSuper()){denied();return}
+  RYS_AUTH.verifySuper().then(function(ok){if(ok)setup2();else denied()})}
+function setup2(){
+  if(false){$("#gate").hidden=false;$("#app").hidden=true;$("#gTitle").textContent="Access denied";$("#gText").textContent="This panel is only for the super admin. Sign in on the main site with the super admin email, then reopen this page.";$("#gForm").hidden=true;return}
+  if(unlocked()){start();return}
+  $("#gate").hidden=false;$("#app").hidden=true;
+  if(!saved){$("#gTitle").textContent="Create admin passcode";$("#gText").textContent="First time here. Choose a passcode (6+ characters) for this admin panel.";$("#gConfWrap").hidden=false;$("#gConf").required=true;$("#gBtn").textContent="Save and enter"}
+  else{$("#gTitle").textContent="Admin sign-in";$("#gText").textContent="Enter your admin passcode.";$("#gConfWrap").hidden=true;$("#gConf").required=false;$("#gBtn").textContent="Enter"}}
+$("#gForm").addEventListener("submit",function(e){
+  e.preventDefault();var p=$("#gPass").value;
+  if(!saved){if(p.length<6){toast("Use at least 6 characters.");return}if(p!==$("#gConf").value){toast("Passcodes do not match.");return}
+    sha(p).then(function(h){try{localStorage.setItem("rys_admin_hash",h);sessionStorage.setItem("rys_admin_ok","1")}catch(er){}saved=h;start()})}
+  else sha(p).then(function(h){if(h===saved){try{sessionStorage.setItem("rys_admin_ok","1")}catch(er){}start()}else toast("Wrong passcode.")})});
+$("#lockBtn").addEventListener("click",function(){try{sessionStorage.removeItem("rys_admin_ok")}catch(e){}location.reload()});
+
+/* ---------- data helpers ---------- */
+function wingas(){return ls("rys_wingas",[])}
+function users(){return ls("rys_users",[])}
+function nameOf(email){var u=users().filter(function(x){return x.email===email})[0];return u?u.name:email}
+function list(k){return ls(k,[])}
+function has(k,v){return list(k).indexOf(v)>=0}
+function toggle(k,v){var a=list(k),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);lset(k,a);return i<0}
+function avg(id){var r=list("rys_ratings").filter(function(x){return x.wingaId===id});return r.length?{a:r.reduce(function(s,x){return s+x.stars},0)/r.length,n:r.length}:null}
+function table(head,rows,empty){if(!rows.length)return '<div class="empty">'+esc(empty||"Nothing here yet.")+'</div>';return '<div class="wrap"><table><thead><tr>'+head.map(function(h){return '<th>'+esc(h)+'</th>'}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'}
+function btn(label,act,id,cls,extra){return '<button type="button" class="btn s '+(cls||"ghost")+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||"")+'>'+esc(label)+'</button>'}
+
+/* ---------- views ---------- */
+var TABS=[["overview","Overview"],["reports","Reports"],["verif","Verification"],["cverif","Contacts"],["wingas","Wingas"],["requests","Requests"],["members","Members"],["chats","Chats"],["ratings","Ratings"],["polls","Polls"],["events","Events"],["settings","Settings"]];
+var cur="overview";
+function cvPending(){var a=ls("rys_cverif",{}),n=0;Object.keys(a).forEach(function(e){Object.keys(a[e]||{}).forEach(function(k){if(a[e][k]==="pending")n++})});return n}
+function counts(){
+  return {reports:list("rys_reports").filter(function(r){return !r.status||r.status==="open"}).length,verif:list("rys_verif").filter(function(v){return v.status==="pending"}).length,wingas:wingas().filter(function(w){return !w.approved}).length,cverif:cvPending()}}
+function drawTabs(){
+  var c=counts(),bad={reports:c.reports,verif:c.verif,wingas:c.wingas,cverif:c.cverif};
+  $("#tabs").innerHTML=TABS.map(function(t){return '<button type="button" class="tab'+(cur===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+esc(t[1])+(bad[t[0]]?'<b>'+bad[t[0]]+'</b>':'')+'</button>'}).join("")}
+function render(){drawTabs();var v=$("#view"),fn=V[cur];v.innerHTML=fn?fn():"";}
+var V={};
+V.overview=function(){
+  var c=counts(),reqs=list("rys_requests"),msgs=list("rys_msgs"),ths=ls("rys_threads",{});
+  var S=[[Number(localStorage.getItem("rys_visits")||0),"Site visits (this browser)"],[users().length,"Members"],[wingas().length,"Winga listings"],[c.wingas,"Wingas awaiting approval",c.wingas],[reqs.length,"Connection requests"],[reqs.filter(function(r){return r.status==="connected"}).length,"Completed connections"],[c.reports,"Open reports",c.reports],[c.verif,"Verifications pending",c.verif],[c.cverif,"Contact verifications pending",c.cverif],[Object.keys(ths).length,"Chat threads"],[msgs.length,"Messages"],[list("rys_ratings").length,"Ratings"],[Number(localStorage.getItem("rys_rooms")||0),"Live room sessions"]];
+  return '<div class="head"><div><h2>Overview</h2><p>Data comes from the website when it runs on the same address as this panel.</p></div></div><div class="stats">'+S.map(function(s){return '<div class="stat'+(s[2]?' hot':'')+'"><div class="n">'+s[0]+'</div><div class="l">'+esc(s[1])+'</div></div>'}).join("")+'</div>'
+   +'<div class="card"><h3>Needs attention</h3>'+((c.reports||c.verif||c.wingas||c.cverif)?'<div class="acts">'+(c.reports?btn("Review "+c.reports+" reports","go","reports","gold"):"")+(c.verif?btn("Review "+c.verif+" verifications","go","verif","gold"):"")+(c.cverif?btn("Review "+c.cverif+" contact verifications","go","cverif","gold"):"")+(c.wingas?btn("Approve "+c.wingas+" wingas","go","wingas","gold"):"")+'</div>':'<p class="sm">All clear.</p>')+'</div>'};
+V.cverif=function(){
+  var cv=ls("rys_cverif",{}),ct=ls("rys_contacts",{}),L={wa:"WhatsApp",phone:"Phone",email:"Email"},rows=[];
+  Object.keys(cv).forEach(function(em){["wa","phone","email"].forEach(function(k){var s=(cv[em]||{})[k];if(!s)return;var c=ct[em]||{},val=c[k]||"",shown=!val?'<span class="sm">not saved</span>':(k==="email"?esc(val):"+"+esc(val)),a=s==="pending"?btn("Approve","cvok",em+"|"+k,"green")+btn("Reject","cvno",em+"|"+k,"red"):btn("Revoke","cvrev",em+"|"+k,"ghost");
+    rows.push('<tr><td><b>'+esc(nameOf(em))+'</b><div class="sm">'+esc(em)+'</div></td><td>'+esc(L[k])+'</td><td>'+shown+'</td><td><span class="pill '+(s==="verified"?"ok":"")+'">'+esc(s)+'</span></td><td><div class="acts">'+a+'</div></td></tr>')})});
+  return '<div class="head"><div><h2>Contact verification</h2><p>Confirm the member really owns the number or email (call, message or send a code) before approving. Approved contacts show a verified badge on the member\'s profile.</p></div></div><div class="card">'+table(["Member","Contact","Value","Status","Actions"],rows,"No contact verification requests.")+'</div><div class="warn">Prototype: approval is a manual admin decision. Automatic OTP/ownership checks need a backend.</div>'};
+V.reports=function(){
+  var rs=list("rys_reports").slice().reverse(),open=rs.filter(function(r){return !r.status||r.status==="open"});
+  var rows=rs.map(function(r){
+    var type=r.type||(r.wingaId?"winga":(r.profileId?"profile":"other")),target="",who=r.by?nameOf(r.by):"—",id=r.id;
+    if(type==="message")target='Message by <b>'+esc(nameOf(r.against))+'</b>: “'+esc(r.snippet||"")+'”';
+    else if(type==="winga"){var w=wingas().filter(function(x){return x.id===r.wingaId})[0];target='Winga: <b>'+esc(w?w.name:r.wingaId)+'</b>'}
+    else if(type==="pk")target='Pusi Kali profile: <b>'+esc(r.snippet||nameOf(r.against))+'</b> ('+esc(r.against)+')';else if(type==="profile")target='Demo profile #'+esc(r.profileId);else target=esc(JSON.stringify(r)).slice(0,120);
+    var st=r.status||"open",pc=st==="open"?"":"ok",a="";
+    if(st==="open"){if(r.against)a+=btn("Warn user","warn",id,"ghost")+btn("Mute","mute",r.against,"ghost")+btn("Ban","ban",r.against,"red");if(r.msgId)a+=btn("Delete message","delmsg",id,"ghost");a+=btn("Dismiss","dismiss",id,"ghost")+btn("Resolved","resolve",id,"green")}
+    else a=btn("Reopen","reopen",id,"ghost");
+    return '<tr><td>'+esc(type)+'</td><td>'+target+'</td><td>'+esc(who)+'</td><td>'+esc(fmt(r.date))+'</td><td><span class="pill '+pc+'">'+esc(st)+'</span></td><td><div class="acts">'+a+'</div></td></tr>'});
+  return '<div class="head"><div><h2>Report queue</h2><p>'+open.length+' open · '+rs.length+' total</p></div></div><div class="card">'+table(["Type","Reported","By","Date","Status","Actions"],rows,"No reports.")+'</div>'};
+V.verif=function(){
+  var vs=list("rys_verif").slice().reverse();
+  var rows=vs.map(function(v){
+    var a=v.status==="pending"?btn("Approve","vok",v.id,"green")+btn("Reject","vno",v.id,"red"):btn("Revoke","vrev",v.id,"ghost");
+    return '<tr><td><b>'+esc(v.name)+'</b><div class="sm">'+esc(v.email)+'</div></td><td>'+esc(v.phone)+'</td><td>'+(v.idPhoto?'<a href="'+v.idPhoto+'" target="_blank" rel="noopener"><img class="thumb" src="'+v.idPhoto+'" alt="ID"></a>':'<span class="sm">none</span>')+'</td><td>'+esc(fmt(v.date))+'</td><td><span class="pill '+(v.status==="approved"?"ok":v.status==="rejected"?"bad":"")+'">'+esc(v.status)+'</span>'+(v.note?'<div class="sm">'+esc(v.note)+'</div>':'')+'</td><td><div class="acts">'+a+'</div></td></tr>'});
+  return '<div class="head"><div><h2>Verification requests</h2><p>Check the phone number (call or message it) and the ID photo before approving. Approved members and their wingas get a ✔ badge.</p></div></div><div class="card">'+table(["Member","Phone","ID photo","Date","Status","Actions"],rows,"No verification requests.")+'</div>'};
+V.wingas=function(){
+  var ws=wingas(),ver=list("rys_verified");
+  var rows=ws.map(function(w){var r=avg(w.id),a="";
+    a+=w.approved?btn("Reject","wrej",w.id,"ghost"):btn("Approve","wok",w.id,"green");a+=btn(ver.indexOf(w.id)>=0?"Remove ✔":"Verify ✔","wver",w.id,"ghost");a+=btn("Delete","wdel",w.id,"red");
+    return '<tr><td><b>'+esc(w.name)+'</b>'+(w.sample?' <span class="pill info">sample</span>':'')+'<div class="sm">'+esc(w.owner||"")+'</div></td><td>'+esc(w.town)+'</td><td>'+esc(w.category)+'</td><td>'+(Number(w.fee)>0?"TSh "+Number(w.fee).toLocaleString("en-US"):"Free")+'</td><td>'+(r?"⭐ "+r.a.toFixed(1)+" ("+r.n+")":"—")+'</td><td><span class="pill '+(w.approved?"ok":"")+'">'+(w.approved?"approved":"pending")+'</span>'+(ver.indexOf(w.id)>=0?' <span class="pill info">verified</span>':'')+'</td><td><div class="acts">'+a+'</div></td></tr>'});
+  return '<div class="head"><div><h2>Winga listings</h2><p>Changes appear on the website after it is refreshed.</p></div></div><div class="card">'+table(["Winga","Town","Category","Fee","Rating","Status","Actions"],rows,"No winga listings.")+'</div>'};
+V.requests=function(){
+  var rs=list("rys_requests").slice().reverse();
+  var rows=rs.map(function(r){var a="";["accepted","declined","connected","cancelled"].forEach(function(s){if(r.status!==s)a+=btn(s,"rstat",r.id,"ghost",' data-next="'+s+'"')});a+=btn("Delete","rdel",r.id,"red");
+    return '<tr><td>'+esc(r.wingaName)+'</td><td>'+esc(r.customerName)+'<div class="sm">'+esc(r.customerEmail)+'</div></td><td>'+esc(r.service)+'</td><td>'+esc(r.message||"")+'</td><td>'+esc(r.date)+'</td><td><span class="pill '+(r.status==="connected"||r.status==="accepted"?"ok":(r.status==="declined"||r.status==="cancelled"?"bad":""))+'">'+esc(r.status)+'</span></td><td><div class="acts">'+a+'</div></td></tr>'});
+  return '<div class="head"><div><h2>Connection requests</h2></div></div><div class="card">'+table(["Winga","Customer","Service","Message","Date","Status","Actions"],rows,"No requests.")+'</div>'};
+V.members=function(){
+  var us=users();
+  var rows=us.map(function(u){var b=has("rys_banned",u.email),m=has("rys_muted",u.email),v=has("rys_verified_users",u.email),warns=list("rys_warnings").filter(function(w){return w.email===u.email}).length;
+    var p=(ls("rys_myprofile",{})[u.email])||{};
+    return '<tr><td><b>'+esc(u.name)+'</b><div class="sm">'+esc(u.email)+'</div></td><td>'+esc(u.town||"")+'</td><td>'+(p.bio?esc(p.bio).slice(0,60):'<span class="sm">—</span>')+'</td><td>'+(v?'<span class="pill info">verified</span> ':'')+(m?'<span class="pill">muted</span> ':'')+(b?'<span class="pill bad">banned</span>':'')+(warns?' <span class="sm">'+warns+' warning(s)</span>':'')+'</td><td><div class="acts">'+btn("Warn","warn2",u.email,"ghost")+btn(m?"Unmute":"Mute","mute",u.email,"ghost")+btn(b?"Unban":"Ban","ban",u.email,b?"green":"red")+btn(v?"Unverify":"Verify","uver",u.email,"ghost")+'</div></td></tr>'});
+  return '<div class="head"><div><h2>Members</h2><p>Banned members cannot sign in or post. Muted members cannot send messages.</p></div></div><div class="card">'+table(["Member","Town","Bio","Status","Actions"],rows,"No registered members yet.")+'</div>'};
+V.chats=function(){
+  var ms=list("rys_msgs").slice().reverse().slice(0,300),ths=ls("rys_threads",{}),q=($("#chatQ")&&$("#chatQ").value)||"";
+  function tname(id){var th=ths[id];if(!th)return id;return th.type==="group"?"Room: "+th.name:th.members.map(nameOf).join(" ↔ ")}
+  var rows=ms.filter(function(m){return !q||((m.text||"")+nameOf(m.from)+tname(m.th)).toLowerCase().indexOf(q.toLowerCase())>=0}).map(function(m){
+    return '<tr><td>'+esc(tname(m.th))+'</td><td>'+esc(nameOf(m.from))+'</td><td>'+(m.type==="image"&&m.media?'<img class="thumb" src="'+m.media+'" alt="">':m.type==="voice"&&m.media?'<audio controls src="'+m.media+'" style="max-width:220px"></audio>':'')+esc(m.text||"")+'</td><td>'+esc(fmt(m.t))+'</td><td><div class="acts">'+btn("Delete","mdel",m.id,"red")+btn("Warn","warn2",m.from,"ghost")+'</div></td></tr>'});
+  var dms=Object.keys(ths).map(function(k){return ths[k]}).filter(function(t){return t.type==="dm"});
+  return '<div class="head"><div><h2>Chat moderation</h2><p>'+Object.keys(ths).length+' threads · '+list("rys_msgs").length+' messages. Showing the latest 300.</p></div><div style="min-width:240px"><input id="chatQ" type="search" placeholder="Search messages or names" value="'+esc(q)+'"></div></div><div class="card">'+table(["Conversation","From","Message","Time","Actions"],rows,"No messages.")+'</div>'
+   +'<div class="card"><h3>Chat requests ('+dms.length+')</h3>'+table(["Between","Status","Created"],dms.map(function(t){return '<tr><td>'+esc(t.members.map(nameOf).join(" ↔ "))+'</td><td><span class="pill '+(t.status==="accepted"?"ok":t.status==="declined"?"bad":"")+'">'+esc(t.status)+'</span></td><td>'+esc(fmt(t.created))+'</td></tr>'}),"No direct chats.")+'</div>'};
+V.ratings=function(){
+  var rs=list("rys_ratings").slice().reverse();
+  return '<div class="head"><div><h2>Winga ratings</h2><p>Members can rate only after a completed connection.</p></div></div><div class="card">'+table(["Winga","By","Stars","Comment","Date","Actions"],rs.map(function(r){return '<tr><td>'+esc(r.wingaName)+'</td><td>'+esc(r.byName||r.by)+'</td><td>'+"★".repeat(r.stars)+'</td><td>'+esc(r.comment||"")+'</td><td>'+esc(fmt(r.date))+'</td><td>'+btn("Delete","rtdel",r.id,"red")+'</td></tr>'}),"No ratings yet.")+'</div>'};
+V.polls=function(){
+  var ps=list("rys_polls"),votes=ls("rys_votes",{});
+  var rows=ps.filter(function(p){return !p.deleted}).map(function(p){var pv=votes[p.id]||{},tot=Object.keys(pv).length;
+    var res=p.options.map(function(o,i){var n=Object.keys(pv).filter(function(k){return pv[k]===i}).length,pc=tot?Math.round(n*100/tot):0;return '<div class="sm">'+esc(o)+' — '+n+' ('+pc+'%)</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}).join("");
+    return '<tr><td><b>'+esc(p.q)+'</b></td><td>'+res+'</td><td>'+tot+'</td><td><span class="pill '+(p.closed?"bad":"ok")+'">'+(p.closed?"closed":"open")+'</span></td><td><div class="acts">'+btn(p.closed?"Reopen":"Close","pclose",p.id,"ghost")+btn("Delete","pdel",p.id,"red")+'</div></td></tr>'});
+  var dailyKeys=Object.keys(votes).filter(function(k){return k.indexOf("daily-")===0}),dv=0;dailyKeys.forEach(function(k){dv+=Object.keys(votes[k]).length});
+  return '<div class="head"><div><h2>Polls</h2><p>Polls you create appear on the homepage and Communities page. A daily question runs automatically ('+dv+' daily votes so far).</p></div></div>'
+   +'<div class="card"><h3>New poll</h3><form class="form" id="pollForm"><label>Question<input id="pq" required maxlength="140"></label><label>Options (one per line, 2–6)<textarea id="po" required placeholder="Option 1&#10;Option 2"></textarea></label><button class="btn" type="submit">Publish poll</button></form></div>'
+   +'<div class="card">'+table(["Question","Results","Votes","Status","Actions"],rows,"No custom polls yet.")+'</div>'};
+V.events=function(){
+  var r=ls("rys_rsvps",{}),names={e1:"Open Mic & Music Night",e2:"Book Lounge Meetup",e3:"Game Night"};
+  return '<div class="head"><div><h2>Event RSVPs</h2><p>Attendee lists for the homepage events.</p></div></div>'+Object.keys(names).map(function(id){var l=r[id]||[];
+    return '<div class="card"><h3>'+esc(names[id])+' · '+l.length+' going</h3>'+table(["Name","Email","RSVP date","Action"],l.map(function(a,i){return '<tr><td>'+esc(a.name)+'</td><td>'+esc(a.email)+'</td><td>'+esc(fmt(a.date))+'</td><td>'+btn("Remove","rsdel",id+"|"+i,"red")+'</td></tr>'}),"No RSVPs yet.")+'</div>'}).join("")};
+V.settings=function(){
+  var bw=(ls("rys_badwords",null)||[]).join("\n");
+  return '<div class="head"><div><h2>Settings</h2></div></div><div class="two"><div class="card"><h3>Blocked words (chat filter)</h3><p class="sm" style="margin-bottom:8px">One word per line. Leave empty to use the built-in list. Messages containing these words are blocked.</p><form class="form" id="bwForm"><textarea id="bw">'+esc(bw)+'</textarea><button class="btn" type="submit">Save list</button></form></div>'
+   +'<div class="card"><h3>Change admin passcode</h3><form class="form" id="pwForm"><label>New passcode<input id="np" type="password" minlength="6" required></label><button class="btn" type="submit">Update passcode</button></form></div></div>'
+   +'<div class="card"><h3>Backup &amp; data</h3><div class="acts">'+btn("Export all data (JSON)","export","x","gold")+'<label class="btn s ghost" style="display:inline-flex">Import JSON<input id="imp" type="file" accept="application/json" hidden></label>'+btn("Clear chats only","clrchats","x","red")+btn("Clear ALL demo data","clrall","x","red")+'</div><p class="sm" style="margin-top:10px">Clearing all data does not remove your admin passcode.</p></div>'};
+
+/* ---------- actions ---------- */
+function saveList(k,fn){var a=list(k);fn(a);lset(k,a)}
+function setReport(id,st){saveList("rys_reports",function(a){a.forEach(function(r){if(r.id===id)r.status=st})})}
+function repById(id){return list("rys_reports").filter(function(r){return r.id===id})[0]}
+document.addEventListener("click",function(e){
+  var tb=e.target.closest("[data-tab]");if(tb){cur=tb.getAttribute("data-tab");render();return}
+  var b=e.target.closest("[data-act]");if(!b)return;var act=b.getAttribute("data-act"),id=b.getAttribute("data-id"),next=b.getAttribute("data-next");
+  switch(act){
+   case"go":cur=id;break;
+   case"cvok":case"cvno":case"cvrev":{var pc=id.split("|"),cv=ls("rys_cverif",{}),o=cv[pc[0]]||{};if(act==="cvok")o[pc[1]]="verified";else delete o[pc[1]];cv[pc[0]]=o;lset("rys_cverif",cv);toast(act==="cvok"?"Contact verified ✔":"Verification removed.");break}
+   case"dismiss":setReport(id,"dismissed");toast("Report dismissed.");break;
+   case"resolve":setReport(id,"resolved");toast("Marked resolved.");break;
+   case"reopen":setReport(id,"open");break;
+   case"warn":{var r=repById(id);if(!r||!r.against)return;var m=prompt("Warning message to "+nameOf(r.against)+":","Please keep the conversation respectful.");if(!m)return;saveList("rys_warnings",function(a){a.push({id:uid(),email:r.against,msg:m,date:new Date().toISOString(),seen:false})});setReport(id,"resolved");toast("Warning sent.");break}
+   case"warn2":{var m2=prompt("Warning message to "+nameOf(id)+":","Please keep the conversation respectful.");if(!m2)return;saveList("rys_warnings",function(a){a.push({id:uid(),email:id,msg:m2,date:new Date().toISOString(),seen:false})});toast("Warning sent.");break}
+   case"mute":{var on=toggle("rys_muted",id);toast(on?"User muted.":"User unmuted.");break}
+   case"ban":{if(!has("rys_banned",id)&&!confirm("Ban "+nameOf(id)+"? They will be signed out and unable to sign in."))return;var on2=toggle("rys_banned",id);toast(on2?"User banned.":"User unbanned.");break}
+   case"delmsg":{var r2=repById(id);if(!r2)return;saveList("rys_msgs",function(a){for(var i=a.length-1;i>=0;i--)if(a[i].id===r2.msgId)a.splice(i,1)});setReport(id,"resolved");toast("Message deleted.");break}
+   case"mdel":saveList("rys_msgs",function(a){for(var i=a.length-1;i>=0;i--)if(a[i].id===id)a.splice(i,1)});toast("Message deleted.");break;
+   case"vok":{var v=list("rys_verif").filter(function(x){return x.id===id})[0];if(!v)return;saveList("rys_verif",function(a){a.forEach(function(x){if(x.id===id)x.status="approved"})});
+     saveList("rys_verified_users",function(a){if(a.indexOf(v.email)<0)a.push(v.email)});
+     saveList("rys_verified",function(a){wingas().forEach(function(w){if(w.owner===v.email&&a.indexOf(w.id)<0)a.push(w.id)})});toast("Member verified ✔");break}
+   case"vno":{var n=prompt("Reason (shown to the member, optional):","");saveList("rys_verif",function(a){a.forEach(function(x){if(x.id===id){x.status="rejected";x.note=n||""}})});toast("Rejected.");break}
+   case"vrev":{var v2=list("rys_verif").filter(function(x){return x.id===id})[0];saveList("rys_verif",function(a){a.forEach(function(x){if(x.id===id)x.status="rejected"})});if(v2)saveList("rys_verified_users",function(a){var i=a.indexOf(v2.email);if(i>=0)a.splice(i,1)});toast("Verification revoked.");break}
+   case"uver":{var on3=toggle("rys_verified_users",id);toast(on3?"Member verified ✔":"Verification removed.");break}
+   case"wok":saveList("rys_wingas",function(a){a.forEach(function(w){if(w.id===id)w.approved=true})});toast("Approved.");break;
+   case"wrej":saveList("rys_wingas",function(a){a.forEach(function(w){if(w.id===id)w.approved=false})});toast("Moved to pending.");break;
+   case"wver":{var on4=toggle("rys_verified",id);toast(on4?"Winga verified ✔":"Verification removed.");break}
+   case"wdel":if(!confirm("Delete this winga listing?"))return;saveList("rys_wingas",function(a){for(var i=a.length-1;i>=0;i--)if(a[i].id===id)a.splice(i,1)});break;
+   case"rstat":saveList("rys_requests",function(a){a.forEach(function(r){if(r.id===id)r.status=next})});break;
+   case"rdel":if(!confirm("Delete this request?"))return;saveList("rys_requests",function(a){for(var i=a.length-1;i>=0;i--)if(a[i].id===id)a.splice(i,1)});break;
+   case"rtdel":saveList("rys_ratings",function(a){for(var i=a.length-1;i>=0;i--)if(a[i].id===id)a.splice(i,1)});break;
+   case"pclose":saveList("rys_polls",function(a){a.forEach(function(p){if(p.id===id)p.closed=!p.closed})});break;
+   case"pdel":if(!confirm("Delete this poll?"))return;saveList("rys_polls",function(a){a.forEach(function(p){if(p.id===id)p.deleted=true})});break;
+   case"rsdel":{var pr=id.split("|"),all=ls("rys_rsvps",{});if(all[pr[0]])all[pr[0]].splice(Number(pr[1]),1);lset("rys_rsvps",all);break}
+   case"export":{var o2={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("rys_")===0&&k!=="rys_admin_hash")o2[k]=localStorage.getItem(k)}
+     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o2,null,2)],{type:"application/json"}));a.download="refresh-your-soul-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);return}
+   case"clrchats":if(!confirm("Delete all chats and messages?"))return;["rys_msgs","rys_threads","rys_typing"].forEach(function(k){localStorage.removeItem(k)});toast("Chats cleared.");break;
+   case"clrall":if(!confirm("Delete ALL demo data (members, requests, chats, polls...)? This cannot be undone."))return;
+     var del=[];for(var j=0;j<localStorage.length;j++){var kk=localStorage.key(j);if(kk.indexOf("rys_")===0&&kk!=="rys_admin_hash")del.push(kk)}del.forEach(function(k){localStorage.removeItem(k)});toast("All demo data cleared.");break;
+  }
+  render()});
+document.addEventListener("submit",function(e){
+  var f=e.target;
+  if(f.id==="pollForm"){e.preventDefault();var opts=$("#po").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,6);if(opts.length<2){toast("Add at least 2 options.");return}
+    saveList("rys_polls",function(a){a.push({id:"poll-"+uid(),q:$("#pq").value.trim(),options:opts,closed:false,created:new Date().toISOString()})});toast("Poll published.");render()}
+  else if(f.id==="bwForm"){e.preventDefault();var w=$("#bw").value.split("\n").map(function(x){return x.trim().toLowerCase()}).filter(Boolean);if(w.length)lset("rys_badwords",w);else localStorage.removeItem("rys_badwords");toast("Saved.")}
+  else if(f.id==="pwForm"){e.preventDefault();var p=$("#np").value;sha(p).then(function(h){try{localStorage.setItem("rys_admin_hash",h)}catch(er){}saved=h;toast("Passcode updated.");$("#np").value=""})}});
+document.addEventListener("change",function(e){
+  if(e.target.id==="imp"&&e.target.files[0]){var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result);Object.keys(o).forEach(function(k){if(k.indexOf("rys_")===0&&k!=="rys_admin_hash")localStorage.setItem(k,o[k])});toast("Imported.");render()}catch(er){toast("Invalid file.")}};fr.readAsText(e.target.files[0])}});
+document.addEventListener("input",function(e){if(e.target.id==="chatQ"){var pos=e.target.selectionStart;render();var q=$("#chatQ");if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(er){}}}});
+window.addEventListener("storage",function(){if(!$("#app").hidden&&document.activeElement&&document.activeElement.tagName!=="TEXTAREA"&&document.activeElement.tagName!=="INPUT")render()});
+function start(){$("#gate").hidden=true;$("#app").hidden=false;render()}
+setup();
+})();
+</script>
+</body>
+</html>
